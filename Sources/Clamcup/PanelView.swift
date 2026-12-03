@@ -17,8 +17,21 @@ struct PanelView: View {
                     .padding(.bottom, 14)
             }
 
-            StayAwakeRow(isOn: Binding(get: { model.stayAwake }, set: { model.setStayAwake($0) }))
-                .disabled(!model.canChangeMode)
+            VStack(spacing: 12) {
+                ModeToggleRow(
+                    title: "Stay awake on power",
+                    subtitle: "Even with the lid closed.",
+                    isOn: Binding(get: { model.stayAwakeOnPower }, set: { model.setStayAwakeOnPower($0) })
+                )
+                .disabled(!model.canChangePowerMode)
+
+                ModeToggleRow(
+                    title: "Stay awake on battery",
+                    subtitle: "Even with the lid closed. Won't sleep in a bag.",
+                    isOn: Binding(get: { model.stayAwakeOnBattery }, set: { model.setStayAwakeOnBattery($0) })
+                )
+                .disabled(!model.canChangeBatteryMode)
+            }
 
             Divider().padding(.vertical, 12)
 
@@ -95,7 +108,7 @@ private struct HeaderView: View {
         switch headline {
         case .awake: "cup.and.heat.waves.fill"
         case .needsHelper, .helperStopped: "exclamationmark.triangle.fill"
-        case .checking, .onBattery, .off, .applying: "cup.and.saucer.fill"
+        case .checking, .onBattery, .onPower, .off, .applying: "cup.and.saucer.fill"
         }
     }
 
@@ -103,7 +116,7 @@ private struct HeaderView: View {
         switch headline {
         case .awake: AnyShapeStyle(Color.orange)
         case .needsHelper, .helperStopped: AnyShapeStyle(Color.yellow)
-        case .checking, .onBattery, .off, .applying: AnyShapeStyle(.quaternary)
+        case .checking, .onBattery, .onPower, .off, .applying: AnyShapeStyle(.quaternary)
         }
     }
 
@@ -111,7 +124,7 @@ private struct HeaderView: View {
         switch headline {
         case .awake: AnyShapeStyle(Color.white)
         case .needsHelper, .helperStopped: AnyShapeStyle(Color.black.opacity(0.75))
-        case .checking, .onBattery, .off, .applying: AnyShapeStyle(.secondary)
+        case .checking, .onBattery, .onPower, .off, .applying: AnyShapeStyle(.secondary)
         }
     }
 
@@ -120,6 +133,7 @@ private struct HeaderView: View {
         case .checking: "Checking…"
         case .awake: "Stays awake, even with the lid closed"
         case .onBattery: "On battery: normal sleep"
+        case .onPower: "On power: normal sleep"
         case .off: "Off: normal sleep"
         case .applying: "Applying…"
         case .needsHelper: "Helper required"
@@ -188,20 +202,22 @@ private struct HelperCard: View {
     }
 }
 
-private struct StayAwakeRow: View {
+private struct ModeToggleRow: View {
+    let title: LocalizedStringKey
+    let subtitle: LocalizedStringKey
     @Binding var isOn: Bool
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
-                Text("Stay awake on power")
-                Text("Even with the lid closed. On battery your Mac sleeps as usual.")
+                Text(title)
+                Text(subtitle)
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
-            Toggle("Stay awake on power", isOn: $isOn)
+            Toggle(title, isOn: $isOn)
                 .labelsHidden()
                 .toggleStyle(.switch)
                 .controlSize(.small)

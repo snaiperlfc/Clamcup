@@ -27,6 +27,7 @@ enum Headline: Equatable {
     case checking
     case awake
     case onBattery
+    case onPower
     case off
     case applying
     case needsHelper
@@ -79,26 +80,36 @@ final class StatusModel {
         case .stopped: return .helperStopped
         case .running, .outdated: break
         }
+        let wantDisabled = device.mode.staysAwake(onAC: device.onAC)
+        if device.helper == .running, device.sleepDisabled != wantDisabled {
+            return .applying
+        }
         if device.sleepDisabled { return .awake }
         if device.mode == .off { return .off }
         if !device.onAC { return .onBattery }
-        return .applying
+        return .onPower
     }
 
     var menuBarSymbol: String {
         switch headline {
         case .awake: "cup.and.heat.waves.fill"
         case .needsHelper, .helperStopped: "exclamationmark.triangle"
-        case .checking, .onBattery, .off, .applying: "cup.and.saucer"
+        case .checking, .onBattery, .onPower, .off, .applying: "cup.and.saucer"
         }
     }
 
-    /// Режим можно менять, пока служба на месте: файл режима понимает любая её версия
-    var canChangeMode: Bool {
+    /// Переключатель от сети понимает любая версия службы (режимы auto и off)
+    var canChangePowerMode: Bool {
         device.helper == .running || device.helper == .outdated
     }
 
-    var stayAwake: Bool { device.mode == .auto }
+    /// Режимы always и battery появились в службе 1.1.0 — со старой службой блокируем до обновления
+    var canChangeBatteryMode: Bool {
+        device.helper == .running
+    }
+
+    var stayAwakeOnPower: Bool { device.mode.staysAwakeOnPower }
+    var stayAwakeOnBattery: Bool { device.mode.staysAwakeOnBattery }
 
     // MARK: - Обновление
 
@@ -170,8 +181,15 @@ final class StatusModel {
 
     // MARK: - Действия
 
-    func setStayAwake(_ on: Bool) {
-        let mode: Mode = on ? .auto : .off
+    func setStayAwakeOnPower(_ on: Bool) {
+        setMode(Mode(onPower: on, onBattery: stayAwakeOnBattery))
+    }
+
+    func setStayAwakeOnBattery(_ on: Bool) {
+        setMode(Mode(onPower: stayAwakeOnPower, onBattery: on))
+    }
+
+    private func setMode(_ mode: Mode) {
         do {
             // Без atomically: каталог службы принадлежит root, временный файл рядом не создать
             try mode.fileContents.write(toFile: Constants.modeFile, atomically: false, encoding: .utf8)

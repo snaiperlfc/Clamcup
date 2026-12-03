@@ -26,6 +26,14 @@ echo off >"$TMP/mode"
 sleep 0.3
 expect_log "mode off"
 
+echo always >"$TMP/mode"
+sleep 0.3
+expect_log "mode always"
+
+echo battery >"$TMP/mode"
+sleep 0.3
+expect_log "mode battery"
+
 # Подмена файла целиком: наблюдение должно встать заново
 echo auto >"$TMP/mode.new" && mv "$TMP/mode.new" "$TMP/mode"
 sleep 0.3

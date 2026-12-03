@@ -2,6 +2,7 @@
 "Checking…" = "Проверка…";
 "Stays awake, even with the lid closed" = "Не засыпает, даже с закрытой крышкой";
 "On battery: normal sleep" = "На батарее, сон как обычно";
+"On power: normal sleep" = "На зарядке, сон как обычно";
 "Off: normal sleep" = "Выключено, сон как обычно";
 "Applying…" = "Применяется…";
 "Helper required" = "Нужна служба";
@@ -18,9 +19,11 @@
 "Update Helper…" = "Обновить службу…";
 "Reinstall Helper…" = "Переустановить службу…";
 
-/* Главный переключатель */
+/* Переключатели режима */
 "Stay awake on power" = "Не засыпать на зарядке";
-"Even with the lid closed. On battery your Mac sleeps as usual." = "Даже с закрытой крышкой. На батарее Mac засыпает как обычно.";
+"Even with the lid closed." = "Даже с закрытой крышкой.";
+"Stay awake on battery" = "Не засыпать на батарее";
+"Even with the lid closed. Won't sleep in a bag." = "Даже с закрытой крышкой. В сумке не уснёт.";
 
 /* Состояние */
 "Power" = "Питание";

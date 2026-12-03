@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0
+
+- Separate **Stay awake on battery** switch in the panel. Keeps the Mac awake on battery too, even with the lid closed (`always` and `battery` modes in the helper). Updating from 1.0.x asks to update the helper once.
+
 ## 1.0.3
 
 - Updating the app asks for the administrator password only when the helper itself changed. The helper has its own version in `HELPER_VERSION`, and CI fails if the helper changes without a new one. Updating from 1.0.1 or 1.0.2 needs no password.

@@ -49,6 +49,22 @@ struct PolicyTests {
                 == [.setSleepDisabled(false), .sleepNow]
         )
     }
+
+    @Test("Режим always отключает сон на батарее")
+    func alwaysOnBatteryDisablesSleep() {
+        #expect(actions(.always, onAC: false, sleepDisabled: false, lidClosed: false) == [.setSleepDisabled(true)])
+    }
+
+    @Test("Режим always при снятии с зарядки с закрытой крышкой не усыпляет")
+    func alwaysUnpluggedLidClosedStaysAwake() {
+        #expect(actions(.always, onAC: false, sleepDisabled: true, lidClosed: true).isEmpty)
+    }
+
+    @Test("Режим battery отключает сон на батарее, но возвращает на зарядке без усыпления")
+    func batteryOnlyMode() {
+        #expect(actions(.battery, onAC: false, sleepDisabled: false, lidClosed: true) == [.setSleepDisabled(true)])
+        #expect(actions(.battery, onAC: true, sleepDisabled: true, lidClosed: true) == [.setSleepDisabled(false)])
+    }
 }
 
 @Suite("Файл режима")
@@ -59,10 +75,15 @@ struct ModeFileTests {
             ("off\n", Mode.off),
             ("off", .off),
             ("  off  \n", .off),
+            ("always\n", .always),
+            ("always", .always),
+            ("battery\n", .battery),
+            ("battery", .battery),
             ("auto\n", .auto),
             ("", .auto),
             ("rm -rf /\n", .auto),
             ("OFF\n", .auto),
+            ("ALWAYS\n", .auto),
             ("auto\noff\n", .auto),
         ]
     )
@@ -77,8 +98,15 @@ struct ModeFileTests {
 
     @Test("Запись и чтение сходятся")
     func roundTrip() {
-        for mode in [Mode.auto, .off] {
+        for mode in Mode.allCases {
             #expect(Mode(fileContents: mode.fileContents) == mode)
+        }
+    }
+
+    @Test("Комбинации переключателей сети и батареи")
+    func switchCombinations() {
+        for mode in Mode.allCases {
+            #expect(Mode(onPower: mode.staysAwakeOnPower, onBattery: mode.staysAwakeOnBattery) == mode)
         }
     }
 }
